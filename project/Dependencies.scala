@@ -14,7 +14,7 @@ object Dependencies {
     val fs2        = "3.14.0"
     val http4s     = "0.23.39"
 
-    val munit    = "1.3.6"
+    val munit    = "1.3.7"
     val munitCE3 = "2.2.1"
     val jTidy    = "r938"
     val fop      = "2.12"
