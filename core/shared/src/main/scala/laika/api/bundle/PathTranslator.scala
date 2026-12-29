@@ -159,9 +159,10 @@ private[laika] case class ConfigurablePathTranslator(
 
   def getAttributes(path: Path): Option[PathAttributes] = targetLookup(path)
 
-  def translate(input: Path): Path = translate(input, outputContext.formatSelector == "html")
+  def translate(input: Path): Path =
+    translate(input, outputContext.fileSuffix, outputContext.formatSelector == "html")
 
-  private def translate(input: Path, isHTMLTarget: Boolean): Path = {
+  private def translate(input: Path, suffix: String, isHTMLTarget: Boolean): Path = {
     getAttributes(input).fold(input) { spec =>
       val shifted = if (spec.isVersioned && isHTMLTarget) currentVersion.fold(input) { version =>
         Root / version / input.relative
@@ -169,9 +170,9 @@ private[laika] case class ConfigurablePathTranslator(
       else input
       if (!spec.isStatic) {
         if (input.basename == config.titleDocInputName)
-          shifted.withBasename(config.titleDocOutputName).withSuffix(outputContext.fileSuffix)
+          shifted.withBasename(config.titleDocOutputName).withSuffix(suffix)
         else
-          shifted.withSuffix(outputContext.fileSuffix)
+          shifted.withSuffix(suffix)
       }
       else shifted
     }
@@ -186,9 +187,10 @@ private[laika] case class ConfigurablePathTranslator(
   override def translate(target: Target): Target = (target, config.siteBaseURL) match {
     case (InternalTarget.Resolved(absolutePath, _, formats), Some(baseURL))
         if !formats.contains(outputContext.formatSelector) =>
-      ExternalTarget(
-        baseURL + translate(absolutePath.withSuffix("html"), isHTMLTarget = true).relative.toString
-      )
+      val htmlPath = getAttributes(absolutePath).fold(absolutePath.withSuffix("html")) { _ =>
+        translate(absolutePath, suffix = "html", isHTMLTarget = true)
+      }
+      ExternalTarget(baseURL + htmlPath.relative.toString)
     case _ => super.translate(target)
   }
 
