@@ -42,6 +42,7 @@ class PathTranslatorSpec extends FunSuite {
     val static2 = Root / "static-2"
 
     val root = SampleTrees.sixDocuments.builder
+      .titleDocuments(paths.tree2)
       .treeConfig(
         Root,
         _.withValue(versions).withValue(LaikaKeys.siteBaseURL, "http://external.com/")
@@ -166,6 +167,26 @@ class PathTranslatorSpec extends FunSuite {
       TargetFormats.Selected("html")
     )
     val expected = ExternalTarget("http://external.com/0.42/tree-2/doc-5.html")
+    assertEquals(epubRef.translate(input), expected)
+  }
+
+  test("use the output name of a title document in an external target") {
+    val input    = InternalTarget.Resolved(
+      Root / "tree-2" / "README.md",
+      RelativePath.parse("../tree-2/README.md"),
+      TargetFormats.Selected("html")
+    )
+    val expected = ExternalTarget("http://external.com/0.42/tree-2/index.html")
+    assertEquals(epubRef.translate(input), expected)
+  }
+
+  test("keep the suffix of a static document in an external target") {
+    val input    = InternalTarget.Resolved(
+      Root / "static-1" / "doc-7.txt",
+      RelativePath.parse("../static-1/doc-7.txt"),
+      TargetFormats.Selected("html")
+    )
+    val expected = ExternalTarget("http://external.com/static-1/doc-7.txt")
     assertEquals(epubRef.translate(input), expected)
   }
 

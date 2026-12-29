@@ -26,7 +26,7 @@ import laika.ast.Path.Root
 import laika.ast.*
 import laika.ast.styles.{ StyleDeclaration, StylePredicate }
 import laika.bundle.BundleProvider
-import laika.config.SyntaxHighlighting
+import laika.config.{ LaikaKeys, SyntaxHighlighting }
 import laika.format.*
 import laika.io.api.{ BinaryTreeTransformer, TreeTransformer }
 import laika.io.descriptor.TransformerDescriptor
@@ -640,6 +640,23 @@ class TreeTransformerSpec extends CatsEffectSuite
         staticDocuments = TestTheme.staticASTPaths
       )
     )
+  }
+
+  test("link to the hosted site for a title document that is only rendered for HTML") {
+    val inputs      = Seq(
+      Root / "main.md"             -> "[link](guide/README.md)",
+      Root / "guide" / "README.md" -> Contents.forTargetFormats("html")
+    )
+    val transformer = Transformer
+      .from(Markdown)
+      .to(EPUB.XHTML)
+      .withConfigValue(LaikaKeys.siteBaseURL, "http://external.com/")
+      .parallel[IO]
+      .build
+    transformWith(inputs, transformer).map { result =>
+      val html = result.allDocuments.map(_.content).mkString
+      assert(clue(html).contains("href=\"http://external.com/guide/index.html\""))
+    }
   }
 
   test("describe a tree with all available file types and multiple markup formats") {

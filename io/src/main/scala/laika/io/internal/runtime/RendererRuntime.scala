@@ -284,7 +284,9 @@ private[io] object RendererRuntime {
       mappedTree  <- op.theme.treeProcessor(context).run(tree)
       finalRoot   <- Sync[F].fromEither(applyTemplate(mappedTree.root))
       versions    <- Sync[F].fromEither(mapError(finalRoot.config.getOpt[Versions]))
-      pTranslator <- Sync[F].fromEither(mapError(op.config.pathTranslatorFor(finalRoot, context)))
+      pTranslator <- Sync[F].fromEither(
+        mapError(op.config.pathTranslatorFor(mappedTree.root, context))
+      )
       vInfo <- generateVersionInfo(finalRoot, pTranslator, versions, mappedTree.staticDocuments)
       static = replaceVersionInfo(vInfo)(
         filterStaticDocuments(mappedTree.staticDocuments, pTranslator, versions)
